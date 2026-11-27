@@ -10,6 +10,15 @@ const standaloneDir = path.join(rootDir, ".next", "standalone");
 
 console.log("Preparing Hostinger deployment bundle...");
 
+if (process.argv.includes("--build")) {
+  console.log("Building standalone Next.js bundle...");
+  execSync("npx next build --webpack", {
+    cwd: rootDir,
+    stdio: "inherit",
+    env: { ...process.env, NEXT_STANDALONE: "1" },
+  });
+}
+
 if (!fs.existsSync(standaloneDir)) {
   console.error("Error: .next/standalone does not exist. Please run 'next build' first.");
   process.exit(1);
