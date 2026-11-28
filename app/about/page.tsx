@@ -7,11 +7,18 @@ import { RevealImage } from "@/components/motion/RevealImage";
 import { StaggerGroup, StaggerItem } from "@/components/motion/StaggerGroup";
 import { TeamGrid } from "@/components/about/TeamGrid";
 import { PressStrip } from "@/components/about/PressStrip";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo";
+
+const aboutTitle = "About";
+const aboutDescription = `${brand.name}'s founder story, studio philosophy, and the Atlanta event production team behind the work.`;
 
 export const metadata: Metadata = {
-  title: "About",
-  description: `${brand.name}'s founder story, studio philosophy, and the people behind the work.`,
+  title: aboutTitle,
+  description: aboutDescription,
   alternates: { canonical: "/about" },
+  openGraph: { title: aboutTitle, description: aboutDescription, url: "/about" },
+  twitter: { title: aboutTitle, description: aboutDescription },
 };
 
 const values = [
@@ -36,6 +43,12 @@ const values = [
 export default function AboutPage() {
   return (
     <div>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About", path: "/about" },
+        ])}
+      />
       <div className="grid grid-cols-1 gap-10 px-6 pt-32 pb-16 sm:px-10 lg:grid-cols-12 lg:gap-8 lg:px-16 lg:pb-24">
         <div className="lg:col-span-7">
           <h1 className="font-display text-display-1 uppercase leading-[0.85]">About</h1>

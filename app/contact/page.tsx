@@ -1,16 +1,30 @@
 import type { Metadata } from "next";
 import { brand } from "@/content/brand";
 import { InquiryForm } from "@/components/forms/InquiryForm";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd } from "@/lib/seo";
+
+const contactTitle = "Contact";
+const contactDescription =
+  "Start an event inquiry with Kinfolk Social Co. in Atlanta, GA — most replies land within one business day.";
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: "Start an inquiry — most replies land within one business day.",
+  title: contactTitle,
+  description: contactDescription,
   alternates: { canonical: "/contact" },
+  openGraph: { title: contactTitle, description: contactDescription, url: "/contact" },
+  twitter: { title: contactTitle, description: contactDescription },
 };
 
 export default function ContactPage() {
   return (
     <div className="grid grid-cols-1 gap-12 px-6 pt-32 pb-24 sm:px-10 lg:grid-cols-12 lg:gap-8 lg:px-16 lg:pb-32">
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Contact", path: "/contact" },
+        ])}
+      />
       <div className="lg:col-span-4">
         <h1 className="font-display text-display-1 uppercase leading-[0.85]">Let&apos;s talk</h1>
         <p className="mt-6 max-w-[42ch] font-body text-body-lg text-smoke">

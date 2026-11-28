@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { getJournalPostMeta, journalLoaders, journalPosts } from "@/content/journal";
 import { JournalPostView } from "@/components/journal/JournalPostView";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { absoluteUrl, breadcrumbJsonLd } from "@/lib/seo";
-import { brand } from "@/content/brand";
+import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return journalPosts.map((post) => ({ slug: post.slug }));
@@ -34,19 +33,9 @@ export default async function JournalPostPage({ params }: PageProps<"/journal/[s
 
   const { default: PostContent } = await loader();
 
-  const articleJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    headline: post.title,
-    description: post.excerpt,
-    image: absoluteUrl(post.cover),
-    datePublished: post.date,
-    author: { "@type": "Organization", name: brand.name },
-  };
-
   return (
     <>
-      <JsonLd data={articleJsonLd} />
+      <JsonLd data={articleJsonLd(post)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
