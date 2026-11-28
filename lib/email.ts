@@ -20,15 +20,15 @@ const smtpPass = process.env.SMTP_PASS || "";
 const notificationEmailTo =
   process.env.NOTIFICATION_EMAIL_TO || process.env.SMTP_USER || "";
 
-export async function sendInquiryEmailNotification(inquiry: InquiryValues) {
+function createSmtpTransporter() {
   if (!smtpUser || !smtpPass) {
     console.warn(
       "[Email] Hostinger SMTP credentials (SMTP_USER / SMTP_PASS) not set in environment. Skipping email dispatch.",
     );
-    return { success: false, reason: "SMTP credentials not configured" };
+    return null;
   }
 
-  const transporter = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: smtpHost,
     port: smtpPort,
     secure: smtpPort === 465,
@@ -37,6 +37,13 @@ export async function sendInquiryEmailNotification(inquiry: InquiryValues) {
       pass: smtpPass,
     },
   });
+}
+
+export async function sendInquiryEmailNotification(inquiry: InquiryValues) {
+  const transporter = createSmtpTransporter();
+  if (!transporter) {
+    return { success: false, reason: "SMTP credentials not configured" };
+  }
 
   const eventTypeLabel = getLabel(eventTypeOptions, inquiry.eventType);
   const guestCountLabel = getLabel(guestCountOptions, inquiry.guestCount);
@@ -185,6 +192,69 @@ export async function sendInquiryEmailNotification(inquiry: InquiryValues) {
     return { success: true, messageId: teamInfo.messageId };
   } catch (error) {
     console.error("[Email] Error sending team email via Hostinger SMTP:", error);
+    return { success: false, error };
+  }
+}
+
+export async function sendNewsletterConfirmationEmail(email: string) {
+  const transporter = createSmtpTransporter();
+  if (!transporter) {
+    return { success: false, reason: "SMTP credentials not configured" };
+  }
+
+  const subscriberHtml = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7f5f0; color: #1a1918; margin: 0; padding: 40px 20px; }
+          .container { max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e5dfd3; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+          .header { background-color: #1a1918; color: #f7f5f0; padding: 40px 32px; text-align: center; }
+          .header h1 { margin: 0; font-size: 24px; font-weight: 300; letter-spacing: 3px; text-transform: uppercase; }
+          .header p { margin: 8px 0 0 0; color: #c4b69c; font-size: 14px; font-style: italic; }
+          .content { padding: 40px 32px; line-height: 1.7; color: #333; }
+          .content p { margin-bottom: 20px; font-size: 16px; }
+          .footer { background: #f9f8f5; border-top: 1px solid #e5dfd3; padding: 24px; text-align: center; font-size: 13px; color: #777; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <h1>Kinfolk Social Co.</h1>
+            <p>You're On The List</p>
+          </div>
+          <div class="content">
+            <p>Thanks for subscribing to dispatches from <strong>Kinfolk Social Co.</strong></p>
+            <p>We share occasional notes on gatherings, production lessons, and upcoming studio news—never clutter.</p>
+            <p>Warm regards,<br><strong>Kinfolk Social Co. Team</strong></p>
+          </div>
+          <div class="footer">
+            &copy; Kinfolk Social Co. All rights reserved.
+          </div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"Kinfolk Social Co. Website" <${smtpUser}>`,
+      to: notificationEmailTo || smtpUser,
+      subject: `New Newsletter Subscriber: ${email}`,
+      text: `New newsletter signup from ${email}.`,
+    });
+
+    await transporter.sendMail({
+      from: `"Kinfolk Social Co." <${smtpUser}>`,
+      to: email,
+      subject: `Welcome — Kinfolk Social Co.`,
+      html: subscriberHtml,
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error("[Email] Error sending newsletter email via Hostinger SMTP:", error);
     return { success: false, error };
   }
 }

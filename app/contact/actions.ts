@@ -4,33 +4,14 @@ import { headers } from "next/headers";
 import { InquirySchema } from "@/lib/inquiry";
 import { supabase } from "@/lib/supabase";
 import { sendInquiryEmailNotification } from "@/lib/email";
+import { createRateLimiter } from "@/lib/rate-limit";
 
 export type InquiryActionState =
   | { status: "idle" }
   | { status: "error"; message: string; fieldErrors?: Record<string, string[]> }
   | { status: "success" };
 
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX = 5;
-
-/**
- * In-memory rate limiting.
- */
-const submissionLog = new Map<string, number[]>();
-
-function checkRateLimit(key: string): boolean {
-  const now = Date.now();
-  const recent = (submissionLog.get(key) ?? []).filter((timestamp) => now - timestamp < RATE_LIMIT_WINDOW_MS);
-
-  if (recent.length >= RATE_LIMIT_MAX) {
-    submissionLog.set(key, recent);
-    return false;
-  }
-
-  recent.push(now);
-  submissionLog.set(key, recent);
-  return true;
-}
+const checkRateLimit = createRateLimiter(60_000, 5);
 
 export async function submitInquiry(
   _prevState: InquiryActionState,
